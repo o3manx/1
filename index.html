@@ -2,262 +2,134 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hoş Geldiniz Zeynep 🤍</title>
 <style>
-  html,body{
-    margin:0;
-    width:100%;
-    height:100%;
-    overflow:hidden;
-    background:#faf9f7;
-    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    color:#24211f;
-  }
-  canvas{display:block}
-
-  #intro,#name,#note{
-    position:fixed;
-    inset:0;
-    display:grid;
-    place-items:center;
-    text-align:center;
-    pointer-events:none;
-    z-index:10;
-  }
-
-  #intro{
-    align-content:center;
-    gap:10px;
-    transition:opacity 1.5s ease;
-  }
-  #intro .title{
-    font-size:clamp(30px,6vw,64px);
-    font-weight:600;
-    letter-spacing:-.03em;
-  }
-  #intro .sub{
-    font-size:clamp(15px,2.2vw,22px);
-    color:#77716c;
-  }
-
-  #name{
-    font-size:clamp(54px,13vw,150px);
-    font-weight:600;
-    letter-spacing:.08em;
-    color:#37312d;
-    opacity:0;
-    transform:translateY(12px) scale(.96);
-    transition:opacity 1.8s ease, transform 1.8s ease;
-  }
-  #name.show{
-    opacity:1;
-    transform:translateY(0) scale(1);
-  }
-
-  #note{
-    padding:30px;
-    box-sizing:border-box;
-    opacity:0;
-    transition:opacity 2s ease;
-    align-content:center;
-  }
-  #note.show{opacity:1}
-  #note .box{
-    max-width:720px;
-    font-size:clamp(16px,2.3vw,23px);
-    line-height:1.75;
-    color:#514a45;
-    text-shadow:0 1px 12px rgba(255,255,255,.9);
-  }
-
-  #replay{
-    position:fixed;
-    right:18px;
-    top:18px;
-    z-index:20;
-    border:1px solid #ddd6d0;
-    background:rgba(255,255,255,.82);
-    color:#514a45;
-    border-radius:999px;
-    padding:9px 15px;
-    font-size:13px;
-    cursor:pointer;
-    backdrop-filter:blur(8px);
-  }
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#faf9f7;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2d2926}
+canvas{display:block}
+#intro,#name,#note{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;z-index:5}
+#intro{align-content:center;gap:10px;transition:opacity 1.6s ease}
+#intro .title{font-size:clamp(30px,6vw,64px);font-weight:600;letter-spacing:-.03em}
+#intro .sub{font-size:clamp(15px,2.2vw,22px);color:#77716c}
+#name{font-size:clamp(52px,13vw,150px);font-weight:600;letter-spacing:.08em;color:#37312d;opacity:0;transform:scale(.94);transition:opacity 1.8s ease,transform 1.8s ease}
+#name.show{opacity:1;transform:scale(1)}
+#note{padding:28px;box-sizing:border-box;opacity:0;transition:opacity 2s ease}
+#note.show{opacity:1}
+#note .box{max-width:720px;padding:26px 30px;border-radius:22px;background:rgba(255,255,255,.86);box-shadow:0 18px 60px rgba(60,50,40,.12);font-size:clamp(16px,2.2vw,23px);line-height:1.7;color:#403a35}
+#replay{position:fixed;left:16px;top:16px;z-index:20;border:1px solid #d9d0c8;background:rgba(255,255,255,.86);color:#4c4540;border-radius:12px;padding:9px 14px;font-size:14px;cursor:pointer}
 </style>
-
-<script type="importmap">
-{
-  "imports":{
-    "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
-    "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-  }
-}
-</script>
+<script type="importmap">{ "imports": { "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
 </head>
 <body>
-
-<div id="intro">
-  <div class="title">Hoş Geldiniz Zeynep 🤍</div>
-  <div class="sub">senin için küçük bir şey hazırladım</div>
-</div>
-
+<button id="replay">🤍 Tekrar</button>
+<div id="intro"><div class="title">Hoş Geldiniz Zeynep 🤍</div><div class="sub">senin için küçük bir şey hazırladım</div></div>
 <div id="name">ZEYNEP</div>
-
-<div id="note">
-  <div class="box">
-    Bu çiçek senin için yaptıklarını unutturmaz ama seni unutmam<br>
-    sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği<br>
-    zaten olmaz da neyse :)
-  </div>
-</div>
-
-<button id="replay">↻ Tekrar izle</button>
+<div id="note"><div class="box">Bu çiçek senin için yaptıklarını unutturmaz ama seni unutmam<br>sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği<br>zaten olmaz da neyse :)</div></div>
 
 <script type="module">
 import * as THREE from 'three';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
-import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { PETALS, CROWN, cluster } from './flowers.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {LILY,LILY_THREADS,PETALS,CROWN,cluster} from './flowers.js';
 
-const SECONDS = 20;
-
-// White lily / ivory palette. The slightly darker base keeps the petals visible on a white page.
-const COLOURS = {
-  white: [[.055,.050,.048],[.62,.59,.56],[1.65,1.58,1.48]],
-  pearl: [[.035,.032,.030],[.38,.36,.34],[1.18,1.10,1.02]],
-  gold: [[.16,.08,.025],[.72,.38,.08],[1.75,1.18,.38]]
+const SECONDS=20;
+const COLOURS={
+  white:[[.32,.28,.25],[1.05,.92,.82],[2.4,2.15,1.75]],
+  gold:[[.55,.28,.08],[1.5,.85,.25],[2.5,1.7,.65]]
 };
 
-const renderer = new THREE.WebGLRenderer({antialias:false});
+const renderer=new THREE.WebGLRenderer({antialias:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = .82;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.05;
 document.body.prepend(renderer.domElement);
 
-const scene = new THREE.Scene();
-scene.background = new THREE.Color('#faf9f7');
-
-const camera = new THREE.PerspectiveCamera(35,1,.02,40);
-
-const composer = new EffectComposer(
-  renderer,
-  new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4})
-);
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(.97,.955,.94);
+const camera=new THREE.PerspectiveCamera(36,1,.02,80);
+const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));
 composer.addPass(new RenderPass(scene,camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.16,.55,.82));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.12,.65,.78));
 composer.addPass(new OutputPass());
 
+let wide=1;
 function resize(){
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-  composer.setPixelRatio(renderer.getPixelRatio());
-  composer.setSize(innerWidth,innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ wide=Math.max(1,.78/camera.aspect);
+ renderer.setSize(innerWidth,innerHeight);
+ composer.setPixelRatio(renderer.getPixelRatio());
+ composer.setSize(innerWidth,innerHeight);
 }
-addEventListener('resize',resize);
-resize();
+addEventListener('resize',resize);resize();
 
-function lily(){
-  const g = new THREE.Group();
-
-  const one = [{
-    p:[0,0,0],
-    n:[0,0,1],
-    s:1.55,
-    k:1,
-    d:0
-  }];
-
-  g.add(
-    cluster(PETALS,12,COLOURS.white,one,{edge:.72,sway:.025}),
-    cluster(CROWN,10,COLOURS.gold,one,{edge:0,sway:.03})
-  );
-
-  // Subtle second layer makes the white petals read clearly against the pale background.
-  const inner = [{
-    p:[0,0,.035],
-    n:[0,0,1],
-    s:1.18,
-    k:.92,
-    d:0
-  }];
-  g.add(cluster(PETALS,12,COLOURS.pearl,inner,{edge:.58,sway:.022}));
-
-  return g;
+function whiteLily(){
+ const g=new THREE.Group();
+ const one=[{p:[0,0,0],n:[0,1,0],s:1.05,k:1,d:0}];
+ g.add(
+   cluster(PETALS,12,COLOURS.white,one,{edge:.65,sway:.018}),
+   cluster(CROWN,10,COLOURS.gold,one,{edge:.15,sway:.025})
+ );
+ return g;
 }
 
-const flower = lily();
-flower.position.set(0,.35,0);
-flower.rotation.x = -.18;
+const flower=whiteLily();
+flower.scale.setScalar(1.25);
 scene.add(flower);
 
-const smooth = (a,b,x) => {
-  x=Math.min(1,Math.max(0,(x-a)/(b-a)));
-  return x*x*(3-2*x);
+const smooth=(a,b,x)=>{
+ x=Math.min(1,Math.max(0,(x-a)/(b-a)));
+ return x*x*(3-2*x);
 };
 
-const intro = document.getElementById('intro');
-const name = document.getElementById('name');
-const note = document.getElementById('note');
-
-let start = performance.now();
-
-document.getElementById('replay').onclick = () => {
-  start = performance.now();
-  intro.style.opacity = '1';
-  name.classList.remove('show');
-  note.classList.remove('show');
-};
-
-function draw(seconds){
-  const t = Math.min(1,seconds/SECONDS);
-
-  // Slow cinematic approach: the whole experience lasts 20 seconds.
-  const approach = smooth(0,.92,t);
-  const z = THREE.MathUtils.lerp(9.2,.72,approach);
-  const y = THREE.MathUtils.lerp(2.0,.48,approach);
-  const tilt = THREE.MathUtils.lerp(.05,.32,approach);
-
-  camera.position.set(
-    Math.sin(seconds*.10)*.12,
-    y,
-    z
-  );
-
-  camera.up.set(0,1,0);
-  camera.lookAt(
-    0,
-    flower.position.y + tilt,
-    0
-  );
-
-  // Intro disappears first.
-  intro.style.opacity = String(1-smooth(0.17,.29,t));
-
-  // Zeynep appears only after the camera is already close.
-  if(t > .58) name.classList.add('show');
-  else name.classList.remove('show');
-
-  // Final apology appears at the end.
-  if(t > .77) note.classList.add('show');
-  else note.classList.remove('show');
-
-  scene.traverse(o=>{
-    if(o.material?.uniforms?.time){
-      o.material.uniforms.time.value = seconds;
-    }
-  });
-
-  composer.render();
+let start=performance.now();
+function restart(){
+ start=performance.now();
+ document.getElementById('intro').style.opacity='1';
+ document.getElementById('name').classList.remove('show');
+ document.getElementById('note').classList.remove('show');
 }
+document.getElementById('replay').onclick=restart;
 
-renderer.setAnimationLoop(()=>{
-  draw((performance.now()-start)/1000);
-});
+function draw(sec){
+ const t=Math.min(sec/SECONDS,1);
+
+ scene.traverse(o=>{
+   if(o.material&&o.material.uniforms&&o.material.uniforms.time)
+     o.material.uniforms.time.value=sec;
+ });
+
+ // 0-4 s: intro, flower appears softly
+ const introFade=smooth(2.0,5.0,t);
+ document.getElementById('intro').style.opacity=String(1-introFade);
+
+ // camera slowly approaches the white lily for most of the animation
+ const approach=smooth(.03,.88,t);
+ const far=8.5*(1-approach)+.42;
+ const y=.25+.15*Math.sin(t*Math.PI);
+ const tilt=(12+58*approach)*Math.PI/180;
+
+ camera.position.set(0,y+far*Math.sin(tilt),far*Math.cos(tilt));
+ camera.up.set(0,Math.cos(tilt),-Math.sin(tilt));
+ camera.lookAt(0,y-.05,0);
+
+ // The name appears only when the camera is close.
+ if(t>.70 && t<.88) document.getElementById('name').classList.add('show');
+ if(t>=.88) document.getElementById('name').classList.remove('show');
+
+ // final apology
+ if(t>.89) document.getElementById('note').classList.add('show');
+ else document.getElementById('note').classList.remove('show');
+
+ // subtle breathing motion
+ const pulse=1+Math.sin(sec*.8)*.018;
+ flower.scale.setScalar(1.25*pulse);
+
+ composer.render();
+}
+renderer.setAnimationLoop(()=>draw((performance.now()-start)/1000));
 </script>
 </body>
 </html>
