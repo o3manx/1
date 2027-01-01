@@ -21,7 +21,6 @@ canvas{display:block}
 <div id="intro" class="overlay"><div><h1>Hoş Geldiniz Zeynep 🤍</h1><p>senin için küçük bir şey hazırladım</p></div></div>
 <div id="message" class="overlay"><div class="box">Bu çiçek senin için yaptıklarını unutturmaz ama seni unutmam<br>sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği<br>zaten olmaz da neyse :)</div></div>
 <button id="replay">Tekrar</button>
-
 <script type="module">
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -30,14 +29,12 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {LILY,LILY_THREADS,cluster} from './flowers.js';
 
-const COLOURS={
-  white:[[.12,.08,.06],[.72,.55,.48],[1.45,1.12,.96]]
-};
+const COLOURS={white:[[.12,.08,.06],[.72,.55,.48],[1.45,1.12,.96]],soft:[[.28,.22,.18],[.95,.78,.7],[1.6,1.35,1.15]]};
 
 const renderer=new THREE.WebGLRenderer({antialias:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
+renderer.toneMappingExposure=1.08;
 renderer.setClearColor(0xfaf9f7,1);
 document.body.prepend(renderer.domElement);
 
@@ -45,58 +42,50 @@ const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(36,1,.02,80);
 const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));
 composer.addPass(new RenderPass(scene,camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.16,.7,.72));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.18,.7,.72));
 composer.addPass(new OutputPass());
 
 function resize(){
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-  composer.setPixelRatio(renderer.getPixelRatio());
-  composer.setSize(innerWidth,innerHeight);
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+ composer.setPixelRatio(renderer.getPixelRatio());
+ composer.setSize(innerWidth,innerHeight);
 }
-addEventListener('resize',resize);
-resize();
+addEventListener('resize',resize); resize();
 
 function makeTextPoints(){
-  const c=document.createElement('canvas');
-  c.width=1400;c.height=520;
-  const ctx=c.getContext('2d');
-  ctx.fillStyle='#fff';
-  ctx.fillRect(0,0,c.width,c.height);
-  ctx.fillStyle='#000';
-  ctx.textAlign='center';
-  ctx.textBaseline='middle';
-  ctx.font='700 118px Arial, "Segoe UI", sans-serif';
-  ctx.fillText('ÖZÜR DİLERİM',700,180);
-  ctx.font='700 78px Arial, "Segoe UI", sans-serif';
-  ctx.fillText('YAPTIĞIM HER ŞEY İÇİN',700,335);
+ const c=document.createElement('canvas');
+ c.width=1600; c.height=620;
+ const ctx=c.getContext('2d');
+ ctx.clearRect(0,0,c.width,c.height);
+ ctx.fillStyle='#000';
+ ctx.textAlign='center'; ctx.textBaseline='middle';
+ ctx.font='700 150px Arial,"Segoe UI",sans-serif';
+ ctx.fillText('ÖZÜR DİLERİM',800,220);
+ ctx.font='700 92px Arial,"Segoe UI",sans-serif';
+ ctx.fillText('YAPTIĞIM HER ŞEY İÇİN',800,410);
 
-  const px=ctx.getImageData(0,0,c.width,c.height).data;
-  const raw=[];
-  const step=9;
-  for(let y=0;y<c.height;y+=step){
-    for(let x=0;x<c.width;x+=step){
-      const a=px[(y*c.width+x)*4];
-      if(a>200){
-        const nx=(x-c.width/2)/185;
-        const ny=-(y-c.height/2)/185;
-        raw.push({p:[nx,ny,0],n:[0,0,1],s:.42,k:1,d:0});
-      }
-    }
+ const px=ctx.getImageData(0,0,c.width,c.height).data;
+ const raw=[]; const step=8;
+ for(let y=0;y<c.height;y+=step){
+  for(let x=0;x<c.width;x+=step){
+   const alpha=px[(y*c.width+x)*4+3];
+   if(alpha>180) raw.push({p:[(x-c.width/2)/190,-(y-c.height/2)/190,0],n:[0,0,1],s:.43,k:1,d:0});
   }
-  const max=620;
-  if(raw.length<=max)return raw;
-  const out=[];
-  for(let i=0;i<max;i++) out.push(raw[Math.floor(i*(raw.length-1)/(max-1))]);
-  return out;
+ }
+ const max=1100;
+ if(raw.length<=max)return raw;
+ const out=[];
+ for(let i=0;i<max;i++)out.push(raw[Math.floor(i*(raw.length-1)/(max-1))]);
+ return out;
 }
 
 const points=makeTextPoints();
 const textGroup=new THREE.Group();
 textGroup.add(
-  cluster(LILY,10,COLOURS.white,points,{edge:.45,sway:.022}),
-  cluster(LILY_THREADS,4,[[.6,.45,.4],[1.15,.9,.72],[1.9,1.45,1.1]],points,{edge:0,sway:.025})
+ cluster(LILY,10,COLOURS.white,points,{edge:.45,sway:.022}),
+ cluster(LILY_THREADS,4,COLOURS.soft,points,{edge:0,sway:.025})
 );
 textGroup.position.y=-.05;
 scene.add(textGroup);
@@ -105,30 +94,22 @@ let start=performance.now();
 const smooth=x=>x*x*(3-2*x);
 
 function draw(sec){
-  const t=Math.min(sec/20,1);
-  const close=smooth(Math.max(0,(t-.03)/.9));
-  const z=13.5-10.7*close;
-  const y=.1-.18*close;
-
-  camera.position.set(0,y,z);
-  camera.lookAt(0,0,0);
-
-  textGroup.rotation.y=Math.sin(sec*.12)*.025;
-  textGroup.rotation.z=Math.sin(sec*.22)*.008;
-
-  scene.traverse(o=>{
-    if(o.material?.uniforms?.time)o.material.uniforms.time.value=sec;
-    if(o.material?.uniforms?.light)o.material.uniforms.light.value=1.15;
-  });
-
-  document.getElementById('intro').style.opacity=t>.20?'0':'1';
-  document.getElementById('message').style.opacity=t>.84?'1':'0';
-
-  composer.render();
+ const t=Math.min(sec/20,1);
+ const close=smooth(Math.max(0,(t-.03)/.9));
+ const z=13.5-10.7*close;
+ camera.position.set(0,.1-.18*close,z);
+ camera.lookAt(0,0,0);
+ textGroup.rotation.y=Math.sin(sec*.12)*.025;
+ textGroup.rotation.z=Math.sin(sec*.22)*.008;
+ scene.traverse(o=>{
+  if(o.material?.uniforms?.time)o.material.uniforms.time.value=sec;
+  if(o.material?.uniforms?.light)o.material.uniforms.light.value=1.15;
+ });
+ document.getElementById('intro').style.opacity=t>.20?'0':'1';
+ document.getElementById('message').style.opacity=t>.84?'1':'0';
+ composer.render();
 }
-
 document.getElementById('replay').onclick=()=>{start=performance.now()};
-
 renderer.setAnimationLoop(()=>draw((performance.now()-start)/1000));
 </script>
 </body>
