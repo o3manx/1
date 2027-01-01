@@ -75,10 +75,10 @@ function makeTextData(){
   ctx.clearRect(0,0,c.width,c.height);
   ctx.fillStyle='#000';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='700 170px Arial,"Segoe UI",sans-serif';
+  ctx.font='700 150px Arial,"Segoe UI",sans-serif';
   ctx.fillText('ÖZÜR DİLERİM',900,245);
-  ctx.font='700 92px Arial,"Segoe UI",sans-serif';
-  ctx.fillText('YAPTIĞIM HER ŞEY İÇİN',900,475);
+  ctx.font='700 72px Arial,"Segoe UI",sans-serif';
+  ctx.fillText('YAPTIĞIM HER ŞEY İÇİN',900,470);
 
   const px=ctx.getImageData(0,0,c.width,c.height).data;
   const raw=[];
@@ -93,7 +93,7 @@ function makeTextData(){
       }
     }
   }
-  const max=3711;
+  const max=620;
   const out=raw.length<=max?raw:Array.from({length:max},(_,i)=>raw[Math.floor(i*(raw.length-1)/(max-1))]);
   return {p:out.flatMap(v=>v.p),n:out.flatMap(v=>v.n)};
 }
@@ -135,9 +135,8 @@ function glowingFlower(){
 
 const data=makeTextData();
 const words=letters(data);
-const flower=glowingFlower();
 words.position.y=-.15;
-scene.add(words,flower);
+scene.add(words);
 
 let start=performance.now();
 const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
@@ -153,8 +152,6 @@ function draw(seconds){
   camera.position.set(0,.1-.18*close,z);
   camera.lookAt(0,0,0);
 
-  flower.rotation.y=Math.sin(seconds*.12)*.025;
-  flower.rotation.z=Math.sin(seconds*.22)*.008;
   words.rotation.y=Math.sin(seconds*.10)*.015;
 
   scene.traverse(o=>{
