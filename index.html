@@ -1,26 +1,61 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zeynep 🤍</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050508">
+<title>Zeynep — Özür Dilerim 🤍</title>
 <style>
-  html,body{margin:0;height:100%;background:#faf9f7;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-  canvas{display:block}
-  #replay{position:fixed;left:12px;top:12px;background:rgba(255,255,255,.9);color:#555;border:1px solid #ddd;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;z-index:10}
-  #intro,#message{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;z-index:5}
-  #intro{color:#222;transition:opacity 1.8s ease}
-  #intro h1{margin:0 0 12px;font-size:clamp(28px,5vw,58px);font-weight:400}
-  #intro p{margin:0;color:#777;font-size:clamp(14px,2vw,19px);letter-spacing:.06em}
-  #message{opacity:0;color:#444;padding:28px;box-sizing:border-box;transition:opacity 2s ease}
-  #message .box{max-width:760px;font-size:clamp(16px,2.2vw,23px);line-height:1.75;font-weight:350}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050508;color:#fff;font-family:"Segoe UI",Arial,sans-serif}
+canvas{display:block;position:fixed;inset:0}
+#vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 48%,transparent 25%,rgba(0,0,0,.35) 100%);z-index:2}
+#intro,#ending{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;z-index:5;pointer-events:none}
+#intro{transition:opacity 1.6s ease}
+.intro-inner{transform:translateY(-4vh)}
+.eyebrow{font-size:12px;letter-spacing:.42em;text-transform:uppercase;color:rgba(255,255,255,.5);margin-bottom:22px}
+h1{margin:0;font-size:clamp(34px,6vw,82px);font-weight:300;letter-spacing:-.035em}
+.subtitle{margin:18px 0 0;color:rgba(255,255,255,.62);font-size:clamp(14px,1.8vw,20px);letter-spacing:.08em}
+.heart{display:inline-block;margin-left:10px;color:#f2d9e5;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{transform:scale(1.12);opacity:.72}}
+#ending{opacity:0;transition:opacity 2s ease;padding:24px}
+.card{width:min(760px,92vw);padding:46px 42px 40px;border:1px solid rgba(255,255,255,.12);border-radius:28px;background:rgba(12,12,18,.62);backdrop-filter:blur(18px);box-shadow:0 30px 100px rgba(0,0,0,.45)}
+.card .small{font-size:11px;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:20px}
+.card h2{font-weight:300;font-size:clamp(27px,4vw,48px);margin:0 0 22px}
+.card p{font-size:clamp(15px,2vw,20px);line-height:1.9;color:rgba(255,255,255,.78);margin:0}
+#replay{position:fixed;z-index:10;right:22px;top:22px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:10px 17px;font-size:13px;cursor:pointer;backdrop-filter:blur(12px);transition:.25s}
+#replay:hover{background:rgba(255,255,255,.15);transform:translateY(-1px)}
+#hint{position:fixed;z-index:4;left:50%;bottom:30px;transform:translateX(-50%);font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:rgba(255,255,255,.28);transition:opacity 1s}
 </style>
-<script type="importmap">{ "imports": { "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js", "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+</script>
 </head>
 <body>
-<div id="intro"><div><h1>Hoş Geldiniz Zeynep 🤍</h1><p>senin için küçük bir şey hazırladım</p></div></div>
-<div id="message"><div class="box">Bu çiçek senin için yaptıklarını unutturmaz ama seni unutmam<br>sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği<br>zaten olmaz da neyse :)</div></div>
-<button id="replay">Tekrar</button>
+<div id="intro">
+  <div class="intro-inner">
+    <div class="eyebrow">küçük bir şey</div>
+    <h1>Hoş Geldiniz Zeynep <span class="heart">🤍</span></h1>
+    <div class="subtitle">senin için hazırladığım küçük bir şey var</div>
+  </div>
+</div>
+
+<div id="hint">birkaç saniye bekle</div>
+
+<div id="ending">
+  <div class="card">
+    <div class="small">sana söylemek istediğim</div>
+    <h2>Özür dilerim.</h2>
+    <p>
+      Bu çiçek senin için yaptıklarımı unutturmaz ama seni unutmam.<br>
+      Sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği.<br>
+      Zaten olmaz da neyse :)
+    </p>
+  </div>
+</div>
+
+<button id="replay">↻ Tekrar</button>
+<div id="vignette"></div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -30,140 +65,174 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {LILY,LILY_THREADS,PETALS,CROWN,cluster,rand} from './flowers.js';
 
-const SECONDS=20;
-const FLOWER_SIZE=.075;
-const GLOW=.18;
+const TOTAL=24;
+const FLOWER_SIZE=.062;
+
 const COLOURS={
-  red:[[.10,.004,.018],[.62,.022,.055],[1.25,.16,.14]],
-  pink:[[.16,.02,.05],[.80,.10,.17],[1.4,.50,.42]],
-  pearl:[[.30,.12,.09],[1.05,.66,.50],[1.8,1.35,1.05]],
-  wine:[[.02,.002,.007],[.12,.008,.02],[.30,.04,.05]],
-  glow:[[.70,.07,.07],[1.45,.62,.46],[2.3,1.70,1.35]],
-  gold:[[.9,.25,.18],[1.7,1.05,.75],[2.4,1.9,1.4]],
-  white:[[.16,.12,.10],[.78,.70,.64],[1.55,1.42,1.28]]
+  ivory:[[.20,.17,.18],[.78,.70,.76],[1.65,1.48,1.55]],
+  rose:[[.10,.012,.035],[.52,.055,.12],[1.15,.30,.38]],
+  soft:[[.28,.12,.16],[.95,.48,.58],[1.8,1.15,1.25]],
+  gold:[[.55,.20,.08],[1.15,.62,.22],[2.0,1.35,.55]]
 };
 
 const renderer=new THREE.WebGLRenderer({antialias:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=.78;
+renderer.toneMappingExposure=.9;
 document.body.prepend(renderer.domElement);
 
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(36,1,.02,80);
-scene.background=new THREE.Color(.004,.003,.003);
-const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));
+scene.background=new THREE.Color(.002,.0025,.006);
+
+const camera=new THREE.PerspectiveCamera(34,1,.02,100);
+const composer=new EffectComposer(scene,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));
 composer.addPass(new RenderPass(scene,camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),GLOW,.7,.7));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.11,.65,.72));
 composer.addPass(new OutputPass());
 
-let wide=1;
 function resize(){
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
-  wide=Math.max(1,.78/camera.aspect);
   renderer.setSize(innerWidth,innerHeight);
   composer.setPixelRatio(renderer.getPixelRatio());
   composer.setSize(innerWidth,innerHeight);
 }
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize); resize();
 
-function makeTextData(){
+function makeTextPoints(){
   const c=document.createElement('canvas');
-  c.width=2200;c.height=760;
+  c.width=2600;c.height=900;
   const ctx=c.getContext('2d');
   ctx.clearRect(0,0,c.width,c.height);
-  ctx.fillStyle='#000';
+  ctx.fillStyle='#fff';
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='700 170px "Segoe UI",Arial,sans-serif';
-  ctx.fillText('ÖZÜR DİLERİM',1100,250);
-  ctx.font='700 82px "Segoe UI",Arial,sans-serif';
-  ctx.fillText('YAPTIĞIM HER ŞEY İÇİN',1100,505);
+  ctx.font='800 205px "Segoe UI",Arial,sans-serif';
+  ctx.fillText('ÖZÜR DİLERİM',1300,285);
+  ctx.font='800 96px "Segoe UI",Arial,sans-serif';
+  ctx.fillText('YAPTIĞIM HER ŞEY İÇİN',1300,570);
 
   const px=ctx.getImageData(0,0,c.width,c.height).data;
   const raw=[];
   const step=7;
   for(let y=0;y<c.height;y+=step){
     for(let x=0;x<c.width;x+=step){
-      if(px[(y*c.width+x)*4+3]>180){
+      if(px[(y*c.width+x)*4+3]>160){
         raw.push({
-          p:[(x-c.width/2)/300,-(y-c.height/2)/300,0],
+          p:[(x-c.width/2)/315,-(y-c.height/2)/315,0],
           n:[0,0,1]
         });
       }
     }
   }
-  const max=2500;
-  const out=raw.length<=max?raw:Array.from({length:max},(_,i)=>raw[Math.floor(i*(raw.length-1)/(max-1))]);
-  return {p:out.flatMap(v=>v.p),n:out.flatMap(v=>v.n)};
+  const max=4300;
+  if(raw.length<=max)return raw;
+  return Array.from({length:max},(_,i)=>raw[Math.floor(i*(raw.length-1)/(max-1))]);
 }
 
-const sun=new THREE.Vector3(-.45,.62,.64).normalize();
-function letters(data){
-  const r=rand(11);
-  const kinds={red:[],pink:[],pearl:[],wine:[]};
-  const g=new THREE.Group();
-  for(let i=0;i<data.p.length;i+=3){
-    const p=data.p.slice(i,i+3),n=data.n.slice(i,i+3),e=r();
-    const kind=e<.035?'pearl':e<.17?'pink':e<.27?'wine':'red';
-    const light=.075+.95*Math.max(0,n[0]*sun.x+n[1]*sun.y+n[2]*sun.z);
-    kinds[kind].push({
-      p,n:n.map(x=>x+(r()-.5)*.55),
-      s:FLOWER_SIZE*(.8+.5*r())*(kind==='pearl'?1.15:1),
-      k:light*(.8+.4*r()),
-      d:Math.min(1,Math.max(0,.25-p[1])/4.6+r()*.05)
+const sun=new THREE.Vector3(-.45,.65,.6).normalize();
+
+function buildLetterFlowers(points){
+  const r=rand(91);
+  const groups={ivory:[],rose:[],soft:[]};
+  for(const v of points){
+    const e=r();
+    const kind=e<.68?'ivory':e<.91?'soft':'rose';
+    const light=.18+.82*Math.max(0,v.n[0]*sun.x+v.n[1]*sun.y+v.n[2]*sun.z);
+    groups[kind].push({
+      p:v.p,
+      n:v.n.map(x=>x+(r()-.5)*.28),
+      s:FLOWER_SIZE*(.88+.30*r())*(kind==='soft'?1.08:1),
+      k:light*(.9+.22*r()),
+      d:.05+r()*.16
     });
   }
-  for(const k in kinds){
-    g.add(
-      cluster(LILY,5,COLOURS[k],kinds[k]),
-      cluster(LILY_THREADS,4,[COLOURS[k][1],COLOURS[k][2],[2.6,1.7,.6]],kinds[k],{edge:0})
-    );
+  const g=new THREE.Group();
+  for(const k in groups){
+    g.add(cluster(LILY,6,COLOURS[k],groups[k],{edge:.18,sway:.014}));
+    g.add(cluster(LILY_THREADS,3,[COLOURS[k][1],COLOURS[k][2],[2.1,1.55,.8]],groups[k],{edge:0,sway:.018}));
   }
   return g;
 }
 
-function glowingFlower(){
+function singleFlower(){
   const g=new THREE.Group();
-  const one=[{p:[0,0,0],n:[0,1,0],s:.8,k:1}];
-  g.add(
-    cluster(PETALS,12,COLOURS.glow,one,{edge:.8,sway:.03}),
-    cluster(CROWN,10,COLOURS.gold,one,{edge:0,sway:.035})
-  );
+  const one=[{p:[0,0,0],n:[0,1,0],s:.95,k:1,d:0}];
+  g.add(cluster(PETALS,16,COLOURS.ivory,one,{edge:.62,sway:.022}));
+  g.add(cluster(CROWN,11,COLOURS.gold,one,{edge:0,sway:.025}));
   return g;
 }
 
-const data=makeTextData();
-const words=letters(data);
-words.position.y=-.15;
-scene.add(words);
+const textGroup=buildLetterFlowers(makeTextPoints());
+textGroup.position.y=-.08;
+scene.add(textGroup);
 
+const flower=singleFlower();
+flower.visible=false;
+flower.scale.setScalar(.72);
+scene.add(flower);
+
+const dust=[];
+const dustGeo=new THREE.BufferGeometry();
+const dustPos=new Float32Array(220*3);
+for(let i=0;i<220;i++){
+  dustPos[i*3]=(Math.random()-.5)*13;
+  dustPos[i*3+1]=(Math.random()-.5)*7;
+  dustPos[i*3+2]=(Math.random()-.5)*7;
+}
+dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));
+const dustMat=new THREE.PointsMaterial({color:0xffffff,size:.012,transparent:true,opacity:.28});
+scene.add(new THREE.Points(dustGeo,dustMat));
+
+const intro=document.getElementById('intro');
+const ending=document.getElementById('ending');
+const hint=document.getElementById('hint');
 let start=performance.now();
-const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x);};
 
-document.getElementById('replay').onclick=()=>{start=performance.now();};
+document.getElementById('replay').onclick=()=>{
+  start=performance.now();
+  intro.style.opacity='1';
+  ending.style.opacity='0';
+  hint.style.opacity='1';
+};
 
-function draw(seconds){
-  const t=Math.min(seconds/SECONDS,1);
-  const close=smooth(.05,.9,t);
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const clamp=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a)));
 
-  words.visible=t>.18;
-  const z=13.5-10.7*close;
-  camera.position.set(0,.1-.18*close,z);
-  camera.lookAt(0,0,0);
+function animate(sec){
+  const t=Math.min(sec/TOTAL,1);
 
-  words.rotation.y=Math.sin(seconds*.10)*.015;
+  const introFade=ease(clamp(t,.07,.20));
+  intro.style.opacity=String(1-introFade);
+  hint.style.opacity=String(1-ease(clamp(t,.20,.30)));
+
+  textGroup.visible=t>.18 && t<.76;
+  const textIn=ease(clamp(t,.18,.34));
+  const textOut=ease(clamp(t,.66,.78));
+  textGroup.scale.setScalar(.88+.12*textIn);
+  textGroup.position.y=-.08+.03*textOut;
+  textGroup.rotation.y=Math.sin(sec*.22)*.018;
+
+  const approach=ease(clamp(t,.25,.66));
+  camera.position.set(0,.08-.08*approach,11.8-4.9*approach);
+  camera.lookAt(0,-.03,0);
+
+  const flowerIn=ease(clamp(t,.69,.88));
+  flower.visible=t>.68 && t<.98;
+  flower.scale.setScalar(.65+.48*flowerIn);
+  flower.position.set(0,-.15+.06*flowerIn,0);
+  flower.rotation.y=sec*.08;
+
+  ending.style.opacity=String(ease(clamp(t,.86,.98)));
 
   scene.traverse(o=>{
-    if(o.material?.uniforms?.time)o.material.uniforms.time.value=seconds;
-    if(o.material?.uniforms?.light)o.material.uniforms.light.value=1.08;
+    if(o.material?.uniforms?.time)o.material.uniforms.time.value=sec;
+    if(o.material?.uniforms?.light)o.material.uniforms.light.value=1.02;
   });
 
-  document.getElementById('intro').style.opacity=t>.18?'0':'1';
-  document.getElementById('message').style.opacity=t>.86?'1':'0';
   composer.render();
 }
-renderer.setAnimationLoop(()=>draw((performance.now()-start)/1000));
+
+renderer.setAnimationLoop(()=>animate((performance.now()-start)/1000));
 </script>
 </body>
 </html>
