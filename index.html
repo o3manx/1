@@ -2,29 +2,35 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hoş Geldiniz Zeynep 🤍</title>
 <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#faf9f7;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#2d2926}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fafafa;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2f2a28}
 canvas{display:block}
-#intro,#name,#note{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;z-index:5}
-#intro{align-content:center;gap:10px;transition:opacity 1.6s ease}
-#intro .title{font-size:clamp(30px,6vw,64px);font-weight:600;letter-spacing:-.03em}
-#intro .sub{font-size:clamp(15px,2.2vw,22px);color:#77716c}
-#name{font-size:clamp(52px,13vw,150px);font-weight:600;letter-spacing:.08em;color:#37312d;opacity:0;transform:scale(.94);transition:opacity 1.8s ease,transform 1.8s ease}
-#name.show{opacity:1;transform:scale(1)}
-#note{padding:28px;box-sizing:border-box;opacity:0;transition:opacity 2s ease}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;text-align:center}
+#intro{align-content:center;gap:10px;transition:opacity 1.8s ease}
+#intro .title{font-size:clamp(30px,5.2vw,64px);font-weight:600;letter-spacing:-.04em}
+#intro .sub{font-size:clamp(15px,2vw,21px);color:#7b7672}
+#note{opacity:0;transition:opacity 2.2s ease;padding:24px}
 #note.show{opacity:1}
-#note .box{max-width:720px;padding:26px 30px;border-radius:22px;background:rgba(255,255,255,.86);box-shadow:0 18px 60px rgba(60,50,40,.12);font-size:clamp(16px,2.2vw,23px);line-height:1.7;color:#403a35}
-#replay{position:fixed;left:16px;top:16px;z-index:20;border:1px solid #d9d0c8;background:rgba(255,255,255,.86);color:#4c4540;border-radius:12px;padding:9px 14px;font-size:14px;cursor:pointer}
+#note .box{max-width:760px;padding:25px 30px;border-radius:24px;background:rgba(255,255,255,.78);backdrop-filter:blur(12px);box-shadow:0 18px 70px rgba(60,50,40,.12);font-size:clamp(15px,2.1vw,22px);line-height:1.75;color:#433c38}
+#hint{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(80,70,65,.45);z-index:5;pointer-events:none;transition:opacity 1s ease}
+#replay{position:fixed;left:16px;top:16px;z-index:20;border:1px solid #ddd6d1;background:rgba(255,255,255,.82);color:#514a46;border-radius:12px;padding:9px 14px;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
 </style>
-<script type="importmap">{ "imports": { "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/" } }</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <button id="replay">🤍 Tekrar</button>
-<div id="intro"><div class="title">Hoş Geldiniz Zeynep 🤍</div><div class="sub">senin için küçük bir şey hazırladım</div></div>
-<div id="name">ZEYNEP</div>
-<div id="note"><div class="box">Bu çiçek senin için yaptıklarını unutturmaz ama seni unutmam<br>sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği<br>zaten olmaz da neyse :)</div></div>
+<div id="intro" class="overlay">
+  <div>
+    <div class="title">Hoş Geldiniz Zeynep 🤍</div>
+    <div class="sub">senin için küçük bir şey hazırladım</div>
+  </div>
+</div>
+<div id="note" class="overlay">
+  <div class="box">Bu çiçek senin için yaptıklarını unutturmaz ama seni unutmam<br>Sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği<br>Zaten olmaz da neyse :)</div>
+</div>
+<div id="hint">yaklaş...</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -32,103 +38,204 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {LILY,LILY_THREADS,PETALS,CROWN,cluster} from './flowers.js';
+import {PETALS,CROWN,cluster} from './flowers.js';
 
-const SECONDS=20;
-const COLOURS={
-  white:[[.32,.28,.25],[1.05,.92,.82],[2.4,2.15,1.75]],
-  gold:[[.55,.28,.08],[1.5,.85,.25],[2.5,1.7,.65]]
-};
+const CAMERA_DURATION=20;
+const NAME_START=9.5;
+const NAME_FULL=18.5;
+const MESSAGE_START=19.2;
 
-const renderer=new THREE.WebGLRenderer({antialias:false});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.05;
 document.body.prepend(renderer.domElement);
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(.97,.955,.94);
-const camera=new THREE.PerspectiveCamera(36,1,.02,80);
-const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));
+scene.background=new THREE.Color(0.975,0.97,0.955);
+
+const camera=new THREE.PerspectiveCamera(36,1,.02,100);
+camera.position.set(0,0,12);
+
+const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.12,.65,.78));
+const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),0.16,0.7,0.84);
+composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
-let wide=1;
+const clock=new THREE.Clock();
+let start=performance.now();
+
 function resize(){
  camera.aspect=innerWidth/innerHeight;
  camera.updateProjectionMatrix();
- wide=Math.max(1,.78/camera.aspect);
  renderer.setSize(innerWidth,innerHeight);
- composer.setPixelRatio(renderer.getPixelRatio());
  composer.setSize(innerWidth,innerHeight);
 }
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);
+resize();
 
-function whiteLily(){
- const g=new THREE.Group();
- const one=[{p:[0,0,0],n:[0,1,0],s:1.05,k:1,d:0}];
- g.add(
-   cluster(PETALS,12,COLOURS.white,one,{edge:.65,sway:.018}),
-   cluster(CROWN,10,COLOURS.gold,one,{edge:.15,sway:.025})
- );
- return g;
-}
-
-const flower=whiteLily();
-flower.scale.setScalar(1.25);
-scene.add(flower);
-
-const smooth=(a,b,x)=>{
- x=Math.min(1,Math.max(0,(x-a)/(b-a)));
- return x*x*(3-2*x);
+const COLOURS={
+ white:[[.34,.30,.28],[1.0,.95,.91],[2.25,2.05,1.8]],
+ gold:[[.55,.3,.08],[1.35,.78,.2],[2.35,1.55,.55]]
 };
 
-let start=performance.now();
+function makeFlower(){
+ const g=new THREE.Group();
+ const one=[{p:[0,0,0],n:[0,1,0],s:1.10,k:1,d:0}];
+ const petals=cluster(PETALS,14,COLOURS.white,one,{edge:.72,sway:.022});
+ const crown=cluster(CROWN,12,COLOURS.gold,one,{edge:.12,sway:.028});
+ g.add(petals,crown);
+ return g;
+}
+const flower=makeFlower();
+scene.add(flower);
+
+function easeInOutQuart(x){
+ x=Math.max(0,Math.min(1,x));
+ return x<.5 ? 8*x*x*x*x : 1-Math.pow(-2*x+2,4)/2;
+}
+
+function flowerSurfacePoints(count){
+ const pts=[];
+ const petals=6;
+ for(let i=0;i<count;i++){
+   const arm=i%petals;
+   const t=Math.random();
+   const r=.15 + t*1.35;
+   const ang=(arm/petals)*Math.PI*2 + (Math.random()-.5)*.34 + (t-.5)*.55;
+   const spread=(Math.random()-.5)*(.34 + t*.22);
+   const x=Math.cos(ang)*(r*(.9+.12*Math.random())) + spread;
+   const y=.95 - t*1.8 + .18*Math.sin(t*Math.PI);
+   const z=Math.sin(ang)*(r*(.9+.12*Math.random()))*0.78 + (Math.random()-.5)*.24;
+   pts.push(new THREE.Vector3(x,y,z));
+ }
+ return pts;
+}
+
+const nameCanvas=document.createElement('canvas');
+nameCanvas.width=512; nameCanvas.height=128;
+const nameCtx=nameCanvas.getContext('2d');
+nameCtx.clearRect(0,0,nameCanvas.width,nameCanvas.height);
+nameCtx.font='700 58px Arial';
+nameCtx.textAlign='center';
+nameCtx.textBaseline='middle';
+nameCtx.fillStyle='rgba(218,202,199,0.95)';
+nameCtx.fillText('ZEYNEP',256,64);
+const nameTex=new THREE.CanvasTexture(nameCanvas);
+nameTex.colorSpace=THREE.SRGBColorSpace;
+
+const nameGroup=new THREE.Group();
+nameGroup.renderOrder=3;
+scene.add(nameGroup);
+
+const pts=flowerSurfacePoints(520);
+const nameSprites=[];
+for(let i=0;i<pts.length;i++){
+ const mat=new THREE.SpriteMaterial({
+   map:nameTex,
+   transparent:true,
+   opacity:0,
+   depthWrite:false,
+   depthTest:false,
+   color:0xffffff
+ });
+ const s=new THREE.Sprite(mat);
+ const p=pts[i];
+ s.position.copy(p);
+ s.position.x*=1.08;
+ s.position.y*=.82;
+ s.position.z*=.78;
+ const scale=.10 + Math.random()*.065;
+ s.scale.set(scale*2.1,scale*.52,1);
+ s.userData.delay=Math.random()*.34;
+ s.userData.offset=(Math.random()-.5)*.06;
+ nameGroup.add(s);
+ nameSprites.push(s);
+}
+
+const dustCanvas=document.createElement('canvas');
+dustCanvas.width=128; dustCanvas.height=128;
+const dctx=dustCanvas.getContext('2d');
+const grad=dctx.createRadialGradient(64,64,2,64,64,62);
+grad.addColorStop(0,'rgba(255,255,255,0.9)');
+grad.addColorStop(1,'rgba(255,255,255,0)');
+dctx.fillStyle=grad; dctx.fillRect(0,0,128,128);
+const dustTex=new THREE.CanvasTexture(dustCanvas);
+const dustGroup=new THREE.Group();
+scene.add(dustGroup);
+for(let i=0;i<70;i++){
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dustTex,transparent:true,opacity:.18,depthWrite:false}));
+ s.position.set((Math.random()-.5)*7,(Math.random()-.5)*5,(Math.random()-.5)*4);
+ const k=.015+Math.random()*.04;
+ s.scale.set(k,k,1);
+ s.userData.speed=.15+Math.random()*.35;
+ s.userData.phase=Math.random()*Math.PI*2;
+ dustGroup.add(s);
+}
+
 function restart(){
  start=performance.now();
- document.getElementById('intro').style.opacity='1';
- document.getElementById('name').classList.remove('show');
  document.getElementById('note').classList.remove('show');
+ document.getElementById('intro').style.opacity='1';
+ document.getElementById('hint').style.opacity='1';
 }
 document.getElementById('replay').onclick=restart;
 
+function updateName(sec){
+ const q=Math.max(0,Math.min(1,(sec-NAME_START)/(NAME_FULL-NAME_START)));
+ const reveal=easeInOutQuart(q);
+ for(let i=0;i<nameSprites.length;i++){
+   const s=nameSprites[i];
+   const local=Math.max(0,Math.min(1,(q-(s.userData.delay*.55))/Math.max(.001,1-s.userData.delay*.55)));
+   const pulse=easeInOutQuart(local);
+   s.material.opacity=.02 + .82*pulse;
+   const bob=Math.sin(sec*1.5+i*.23)*.003;
+   s.position.y=pts[i].y+bob;
+   s.position.x=pts[i].x*(1-.10*reveal);
+   s.position.z=pts[i].z*(1-.16*reveal);
+ }
+ nameGroup.rotation.y=Math.sin(sec*.18)*.05;
+ nameGroup.rotation.x=Math.sin(sec*.13)*.025;
+}
+
 function draw(sec){
- const t=Math.min(sec/SECONDS,1);
+ const progress=Math.min(sec/CAMERA_DURATION,1);
+ const approach=easeInOutQuart(progress);
+ const z=11.5 - 10.6*approach;
+ const y=.1 + .22*Math.sin(progress*Math.PI);
+ const x=Math.sin(progress*Math.PI*1.08)*.32;
+ camera.position.set(x,y,z);
+ camera.lookAt(0,.05,0);
 
- scene.traverse(o=>{
-   if(o.material&&o.material.uniforms&&o.material.uniforms.time)
-     o.material.uniforms.time.value=sec;
- });
+ const breathe=1 + Math.sin(sec*.95)*.018;
+ flower.scale.setScalar(1.22*breathe);
+ flower.rotation.y=Math.sin(sec*.22)*.06;
+ flower.rotation.z=Math.sin(sec*.31)*.018;
 
- // 0-4 s: intro, flower appears softly
- const introFade=smooth(2.0,5.0,t);
+ const introFade=easeInOutQuart(Math.max(0,Math.min(1,(sec-3.2)/2.2)));
  document.getElementById('intro').style.opacity=String(1-introFade);
+ document.getElementById('hint').style.opacity=String(sec<7 ? 1 : Math.max(0,1-(sec-7)/2));
 
- // camera slowly approaches the white lily for most of the animation
- const approach=smooth(.03,.88,t);
- const far=8.5*(1-approach)+.42;
- const y=.25+.15*Math.sin(t*Math.PI);
- const tilt=(12+58*approach)*Math.PI/180;
+ updateName(sec);
 
- camera.position.set(0,y+far*Math.sin(tilt),far*Math.cos(tilt));
- camera.up.set(0,Math.cos(tilt),-Math.sin(tilt));
- camera.lookAt(0,y-.05,0);
-
- // The name appears only when the camera is close.
- if(t>.70 && t<.88) document.getElementById('name').classList.add('show');
- if(t>=.88) document.getElementById('name').classList.remove('show');
-
- // final apology
- if(t>.89) document.getElementById('note').classList.add('show');
+ if(sec>=MESSAGE_START) document.getElementById('note').classList.add('show');
  else document.getElementById('note').classList.remove('show');
 
- // subtle breathing motion
- const pulse=1+Math.sin(sec*.8)*.018;
- flower.scale.setScalar(1.25*pulse);
+ dustGroup.children.forEach((s,i)=>{
+   const p=s.userData.phase;
+   s.position.y += Math.sin(sec*s.userData.speed+p+i)*0.0009;
+   s.position.x += Math.cos(sec*s.userData.speed*.7+p)*0.00045;
+ });
 
+ scene.traverse(o=>{
+   if(o.material?.uniforms?.time) o.material.uniforms.time.value=sec;
+ });
+
+ bloom.strength=.12 + .10*approach;
  composer.render();
 }
+
 renderer.setAnimationLoop(()=>draw((performance.now()-start)/1000));
 </script>
 </body>
