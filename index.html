@@ -82,7 +82,7 @@ function makeTextData(){
 
   const px=ctx.getImageData(0,0,c.width,c.height).data;
   const raw=[];
-  const step=5;
+  const step=4;
   for(let y=0;y<c.height;y+=step){
     for(let x=0;x<c.width;x+=step){
       if(px[(y*c.width+x)*4+3]>180){
@@ -93,7 +93,7 @@ function makeTextData(){
       }
     }
   }
-  const max=620;
+  const max=3711;
   const out=raw.length<=max?raw:Array.from({length:max},(_,i)=>raw[Math.floor(i*(raw.length-1)/(max-1))]);
   return {p:out.flatMap(v=>v.p),n:out.flatMap(v=>v.n)};
 }
