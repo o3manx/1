@@ -5,14 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Zeynep 🤍</title>
 <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#faf9f7;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 canvas{display:block}
 .overlay{position:fixed;inset:0;z-index:10;display:grid;place-items:center;text-align:center;pointer-events:none}
 #intro{color:#222;transition:opacity 1.8s ease}
 #intro h1{margin:0 0 12px;font-size:clamp(28px,5vw,58px);font-weight:400}
 #intro p{margin:0;color:#777;font-size:clamp(14px,2vw,19px);letter-spacing:.06em}
-#name{opacity:0;color:#555;font-size:clamp(42px,9vw,100px);font-weight:500;letter-spacing:.25em;transform:scale(.82);transition:opacity 1.6s ease,transform 1.6s cubic-bezier(.16,1,.3,1)}
-#name.show{opacity:.9;transform:scale(1)}
 #message{opacity:0;color:#444;padding:28px;box-sizing:border-box;transition:opacity 2s ease}
 #message .box{max-width:760px;font-size:clamp(16px,2.2vw,23px);line-height:1.75;font-weight:350}
 #replay{position:fixed;left:14px;top:14px;z-index:20;background:rgba(255,255,255,.9);color:#555;border:1px solid #ddd;border-radius:9px;padding:7px 12px;font-size:13px;cursor:pointer}
@@ -21,7 +19,6 @@ canvas{display:block}
 </head>
 <body>
 <div id="intro" class="overlay"><div><h1>Hoş Geldiniz Zeynep 🤍</h1><p>senin için küçük bir şey hazırladım</p></div></div>
-<div id="name" class="overlay">ZEYNEP</div>
 <div id="message" class="overlay"><div class="box">Bu çiçek senin için yaptıklarını unutturmaz ama seni unutmam<br>sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği<br>zaten olmaz da neyse :)</div></div>
 <button id="replay">Tekrar</button>
 
@@ -34,22 +31,21 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {LILY,LILY_THREADS,cluster} from './flowers.js';
 
 const COLOURS={
-  pearl:[[.30,.12,.09],[1.05,.66,.50],[1.8,1.35,1.05]],
-  gold:[[.9,.25,.18],[1.7,1.05,.75],[2.4,1.9,1.4]]
+  white:[[.12,.08,.06],[.72,.55,.48],[1.45,1.12,.96]]
 };
 
 const renderer=new THREE.WebGLRenderer({antialias:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=.9;
-renderer.setClearColor(0xffffff,1);
+renderer.toneMappingExposure=1.05;
+renderer.setClearColor(0xfaf9f7,1);
 document.body.prepend(renderer.domElement);
 
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(36,1,.02,80);
 const composer=new EffectComposer(renderer,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4}));
 composer.addPass(new RenderPass(scene,camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.12,.7,.7));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.16,.7,.72));
 composer.addPass(new OutputPass());
 
 function resize(){
@@ -62,62 +58,76 @@ function resize(){
 addEventListener('resize',resize);
 resize();
 
-const flower=new THREE.Group();
-const one=[{p:[0,0,0],n:[0,1,0],s:1.15,k:1,d:0}];
-flower.add(
-  cluster(LILY,12,COLOURS.pearl,one,{edge:.55,sway:.025}),
-  cluster(LILY_THREADS,5,[COLOURS.pearl[1],COLOURS.pearl[2],[2.6,1.7,.6]],one,{edge:0,sway:.03})
-);
-flower.scale.setScalar(1.25);
-scene.add(flower);
+function makeTextPoints(){
+  const c=document.createElement('canvas');
+  c.width=1400;c.height=520;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#fff';
+  ctx.fillRect(0,0,c.width,c.height);
+  ctx.fillStyle='#000';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.font='700 118px Arial, "Segoe UI", sans-serif';
+  ctx.fillText('ÖZÜR DİLERİM',700,180);
+  ctx.font='700 78px Arial, "Segoe UI", sans-serif';
+  ctx.fillText('YAPTIĞIM HER ŞEY İÇİN',700,335);
 
-const intro=document.getElementById('intro');
-const name=document.getElementById('name');
-const message=document.getElementById('message');
+  const px=ctx.getImageData(0,0,c.width,c.height).data;
+  const raw=[];
+  const step=9;
+  for(let y=0;y<c.height;y+=step){
+    for(let x=0;x<c.width;x+=step){
+      const a=px[(y*c.width+x)*4];
+      if(a>200){
+        const nx=(x-c.width/2)/185;
+        const ny=-(y-c.height/2)/185;
+        raw.push({p:[nx,ny,0],n:[0,0,1],s:.42,k:1,d:0});
+      }
+    }
+  }
+  const max=620;
+  if(raw.length<=max)return raw;
+  const out=[];
+  for(let i=0;i<max;i++) out.push(raw[Math.floor(i*(raw.length-1)/(max-1))]);
+  return out;
+}
+
+const points=makeTextPoints();
+const textGroup=new THREE.Group();
+textGroup.add(
+  cluster(LILY,10,COLOURS.white,points,{edge:.45,sway:.022}),
+  cluster(LILY_THREADS,4,[[.6,.45,.4],[1.15,.9,.72],[1.9,1.45,1.1]],points,{edge:0,sway:.025})
+);
+textGroup.position.y=-.05;
+scene.add(textGroup);
 
 let start=performance.now();
 const smooth=x=>x*x*(3-2*x);
 
 function draw(sec){
   const t=Math.min(sec/20,1);
-  const close=smooth(Math.max(0,(t-.04)/.88));
-  const z=10.5-9.0*close;
-  const y=.35-.12*close;
+  const close=smooth(Math.max(0,(t-.03)/.9));
+  const z=13.5-10.7*close;
+  const y=.1-.18*close;
 
   camera.position.set(0,y,z);
-  camera.lookAt(0,.15,0);
+  camera.lookAt(0,0,0);
 
-  flower.rotation.y=sec*.045;
-  flower.rotation.z=Math.sin(sec*.3)*.01;
+  textGroup.rotation.y=Math.sin(sec*.12)*.025;
+  textGroup.rotation.z=Math.sin(sec*.22)*.008;
 
   scene.traverse(o=>{
-    if(o.material?.uniforms?.time) o.material.uniforms.time.value=sec;
-    if(o.material?.uniforms?.light) o.material.uniforms.light.value=1.08;
+    if(o.material?.uniforms?.time)o.material.uniforms.time.value=sec;
+    if(o.material?.uniforms?.light)o.material.uniforms.light.value=1.15;
   });
 
-  intro.style.opacity=t>.20?'0':'1';
-
-  if(t>.62) name.classList.add('show');
-  else name.classList.remove('show');
-
-  if(t>.83){
-    message.style.opacity='1';
-    name.style.opacity='.10';
-  }else{
-    message.style.opacity='0';
-    name.style.opacity='';
-  }
+  document.getElementById('intro').style.opacity=t>.20?'0':'1';
+  document.getElementById('message').style.opacity=t>.84?'1':'0';
 
   composer.render();
 }
 
-document.getElementById('replay').onclick=()=>{
-  start=performance.now();
-  intro.style.opacity='1';
-  name.classList.remove('show');
-  name.style.opacity='';
-  message.style.opacity='0';
-};
+document.getElementById('replay').onclick=()=>{start=performance.now()};
 
 renderer.setAnimationLoop(()=>draw((performance.now()-start)/1000));
 </script>
