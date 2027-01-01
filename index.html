@@ -2,107 +2,118 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hoş Geldiniz Zeynep 🤍</title>
-
 <style>
   html,body{
     margin:0;
     width:100%;
     height:100%;
     overflow:hidden;
-    background:#fff;
+    background:#faf9f7;
     font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    color:#24211f;
   }
   canvas{display:block}
 
-  #intro{
+  #intro,#name,#note{
     position:fixed;
     inset:0;
     display:grid;
     place-items:center;
-    z-index:10;
-    pointer-events:none;
     text-align:center;
-    color:#222;
-    transition:opacity 1.6s ease;
+    pointer-events:none;
+    z-index:10;
   }
-  #intro .main{
-    font-size:clamp(30px,5vw,64px);
+
+  #intro{
+    align-content:center;
+    gap:10px;
+    transition:opacity 1.5s ease;
+  }
+  #intro .title{
+    font-size:clamp(30px,6vw,64px);
     font-weight:600;
-    letter-spacing:-.02em;
+    letter-spacing:-.03em;
   }
   #intro .sub{
-    display:block;
-    margin-top:16px;
-    font-size:clamp(15px,2vw,23px);
-    color:#777;
-    font-weight:400;
+    font-size:clamp(15px,2.2vw,22px);
+    color:#77716c;
   }
 
   #name{
-    position:fixed;
-    left:50%;
-    top:50%;
-    transform:translate(-50%,-50%);
-    z-index:9;
-    pointer-events:none;
-    color:#555;
-    font-size:clamp(48px,11vw,150px);
-    font-weight:700;
-    letter-spacing:.22em;
+    font-size:clamp(54px,13vw,150px);
+    font-weight:600;
+    letter-spacing:.08em;
+    color:#37312d;
     opacity:0;
-    white-space:nowrap;
-    text-shadow:0 2px 24px rgba(255,255,255,.95);
-    transition:opacity 2s ease;
+    transform:translateY(12px) scale(.96);
+    transition:opacity 1.8s ease, transform 1.8s ease;
+  }
+  #name.show{
+    opacity:1;
+    transform:translateY(0) scale(1);
   }
 
   #note{
-    position:fixed;
-    left:50%;
-    bottom:7%;
-    transform:translateX(-50%);
-    z-index:11;
-    width:min(900px,88vw);
+    padding:30px;
     box-sizing:border-box;
-    padding:20px 26px;
-    text-align:center;
-    color:#333;
-    font-size:clamp(15px,1.8vw,22px);
-    line-height:1.7;
-    background:rgba(255,255,255,.82);
-    border-radius:18px;
     opacity:0;
-    pointer-events:none;
     transition:opacity 2s ease;
+    align-content:center;
+  }
+  #note.show{opacity:1}
+  #note .box{
+    max-width:720px;
+    font-size:clamp(16px,2.3vw,23px);
+    line-height:1.75;
+    color:#514a45;
+    text-shadow:0 1px 12px rgba(255,255,255,.9);
+  }
+
+  #replay{
+    position:fixed;
+    right:18px;
+    top:18px;
+    z-index:20;
+    border:1px solid #ddd6d0;
+    background:rgba(255,255,255,.82);
+    color:#514a45;
+    border-radius:999px;
+    padding:9px 15px;
+    font-size:13px;
+    cursor:pointer;
+    backdrop-filter:blur(8px);
   }
 </style>
 
 <script type="importmap">
 {
-  "imports": {
+  "imports":{
     "three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
     "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
   }
 }
 </script>
 </head>
-
 <body>
-  <div id="intro">
-    <div>
-      <div class="main">Hoş Geldiniz Zeynep 🤍</div>
-      <span class="sub">senin için küçük bir şey hazırladım</span>
-    </div>
-  </div>
 
-  <div id="name">ZEYNEP</div>
+<div id="intro">
+  <div class="title">Hoş Geldiniz Zeynep 🤍</div>
+  <div class="sub">senin için küçük bir şey hazırladım</div>
+</div>
 
-  <div id="note">
+<div id="name">ZEYNEP</div>
+
+<div id="note">
+  <div class="box">
     Bu çiçek senin için yaptıklarını unutturmaz ama seni unutmam<br>
     sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği<br>
     zaten olmaz da neyse :)
   </div>
+</div>
+
+<button id="replay">↻ Tekrar izle</button>
 
 <script type="module">
 import * as THREE from 'three';
@@ -112,32 +123,36 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { PETALS, CROWN, cluster } from './flowers.js';
 
-const DURATION = 20;
-const WHITE = [
-  [[.55,.55,.55],[.92,.92,.92],[1.65,1.65,1.65]],
-  [[.72,.72,.68],[1.0,1.0,.94],[1.8,1.7,1.35]]
-];
+const SECONDS = 20;
+
+// White lily / ivory palette. The slightly darker base keeps the petals visible on a white page.
+const COLOURS = {
+  white: [[.055,.050,.048],[.62,.59,.56],[1.65,1.58,1.48]],
+  pearl: [[.035,.032,.030],[.38,.36,.34],[1.18,1.10,1.02]],
+  gold: [[.16,.08,.025],[.72,.38,.08],[1.75,1.18,.38]]
+};
 
 const renderer = new THREE.WebGLRenderer({antialias:false});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = .9;
+renderer.toneMappingExposure = .82;
+document.body.prepend(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(1,1,1);
+scene.background = new THREE.Color('#faf9f7');
 
-const camera = new THREE.PerspectiveCamera(34,1,.02,80);
+const camera = new THREE.PerspectiveCamera(35,1,.02,40);
 
 const composer = new EffectComposer(
   renderer,
   new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4})
 );
 composer.addPass(new RenderPass(scene,camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.09,.7,.72));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(4,4),.16,.55,.82));
 composer.addPass(new OutputPass());
 
 function resize(){
-  camera.aspect = innerWidth/innerHeight;
+  camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
   composer.setPixelRatio(renderer.getPixelRatio());
@@ -147,70 +162,93 @@ addEventListener('resize',resize);
 resize();
 
 function lily(){
-  const group = new THREE.Group();
-  const item = [{
+  const g = new THREE.Group();
+
+  const one = [{
     p:[0,0,0],
-    n:[0,1,0],
-    s:1.15,
-    k:1
+    n:[0,0,1],
+    s:1.55,
+    k:1,
+    d:0
   }];
 
-  group.add(
-    cluster(PETALS,12,WHITE[0],item,{edge:.75,sway:.025}),
-    cluster(CROWN,10,WHITE[1],item,{edge:0,sway:.03})
+  g.add(
+    cluster(PETALS,12,COLOURS.white,one,{edge:.72,sway:.025}),
+    cluster(CROWN,10,COLOURS.gold,one,{edge:0,sway:.03})
   );
-  return group;
+
+  // Subtle second layer makes the white petals read clearly against the pale background.
+  const inner = [{
+    p:[0,0,.035],
+    n:[0,0,1],
+    s:1.18,
+    k:.92,
+    d:0
+  }];
+  g.add(cluster(PETALS,12,COLOURS.pearl,inner,{edge:.58,sway:.022}));
+
+  return g;
 }
 
 const flower = lily();
-flower.position.y = 0;
-flower.scale.setScalar(1.15);
+flower.position.set(0,.35,0);
+flower.rotation.x = -.18;
 scene.add(flower);
+
+const smooth = (a,b,x) => {
+  x=Math.min(1,Math.max(0,(x-a)/(b-a)));
+  return x*x*(3-2*x);
+};
 
 const intro = document.getElementById('intro');
 const name = document.getElementById('name');
 const note = document.getElementById('note');
 
-const clock = new THREE.Clock();
-let elapsed = 0;
+let start = performance.now();
 
-function smooth(a,b,x){
-  x=Math.max(0,Math.min(1,(x-a)/(b-a)));
-  return x*x*(3-2*x);
-}
+document.getElementById('replay').onclick = () => {
+  start = performance.now();
+  intro.style.opacity = '1';
+  name.classList.remove('show');
+  note.classList.remove('show');
+};
 
-function draw(t){
-  elapsed = Math.min(t,DURATION);
+function draw(seconds){
+  const t = Math.min(1,seconds/SECONDS);
 
-  // Intro slowly disappears.
-  intro.style.opacity = elapsed < 4.5 ? '1' : String(1-smooth(4.5,7,elapsed));
+  // Slow cinematic approach: the whole experience lasts 20 seconds.
+  const approach = smooth(0,.92,t);
+  const z = THREE.MathUtils.lerp(9.2,.72,approach);
+  const y = THREE.MathUtils.lerp(2.0,.48,approach);
+  const tilt = THREE.MathUtils.lerp(.05,.32,approach);
 
-  // Zeynep appears only after the camera has come close.
-  name.style.opacity = String(smooth(12.5,16.5,elapsed));
+  camera.position.set(
+    Math.sin(seconds*.10)*.12,
+    y,
+    z
+  );
 
-  // Final apology.
-  note.style.opacity = String(smooth(17.5,19.5,elapsed));
+  camera.up.set(0,1,0);
+  camera.lookAt(
+    0,
+    flower.position.y + tilt,
+    0
+  );
 
-  // Camera starts far away and gently moves into the flower.
-  const p = smooth(0,18.5,elapsed);
-  const eased = p*p*(3-2*p);
+  // Intro disappears first.
+  intro.style.opacity = String(1-smooth(0.17,.29,t));
 
-  const startZ = 11;
-  const endZ = 0.72;
-  const z = startZ + (endZ-startZ)*eased;
-  const y = 1.15 + .22*Math.sin(eased*Math.PI);
-  const x = .08*Math.sin(eased*Math.PI*2);
+  // Zeynep appears only after the camera is already close.
+  if(t > .58) name.classList.add('show');
+  else name.classList.remove('show');
 
-  camera.position.set(x,y,z);
-  camera.lookAt(0,.05,0);
-
-  // A subtle breathing motion keeps the flower alive.
-  flower.rotation.y = .08*Math.sin(elapsed*.65);
-  flower.rotation.x = .035*Math.sin(elapsed*.45);
+  // Final apology appears at the end.
+  if(t > .77) note.classList.add('show');
+  else note.classList.remove('show');
 
   scene.traverse(o=>{
-    if(o.material && o.material.uniforms && o.material.uniforms.time){
-      o.material.uniforms.time.value = elapsed;
+    if(o.material?.uniforms?.time){
+      o.material.uniforms.time.value = seconds;
     }
   });
 
@@ -218,7 +256,7 @@ function draw(t){
 }
 
 renderer.setAnimationLoop(()=>{
-  draw(clock.getElapsedTime());
+  draw((performance.now()-start)/1000);
 });
 </script>
 </body>
