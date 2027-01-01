@@ -5,32 +5,30 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Hoş Geldiniz Zeynep 🤍</title>
 <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#fafafa;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#2f2a28}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f9f8f6;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:#302b28}
 canvas{display:block}
-.overlay{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5;text-align:center}
+#intro,#note{position:fixed;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;z-index:10}
 #intro{align-content:center;gap:10px;transition:opacity 1.8s ease}
 #intro .title{font-size:clamp(30px,5.2vw,64px);font-weight:600;letter-spacing:-.04em}
-#intro .sub{font-size:clamp(15px,2vw,21px);color:#7b7672}
-#note{opacity:0;transition:opacity 2.2s ease;padding:24px}
+#intro .sub{font-size:clamp(15px,2vw,21px);color:#77716d}
+#note{opacity:0;transition:opacity 2.4s ease;padding:24px}
 #note.show{opacity:1}
-#note .box{max-width:760px;padding:25px 30px;border-radius:24px;background:rgba(255,255,255,.78);backdrop-filter:blur(12px);box-shadow:0 18px 70px rgba(60,50,40,.12);font-size:clamp(15px,2.1vw,22px);line-height:1.75;color:#433c38}
-#hint{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(80,70,65,.45);z-index:5;pointer-events:none;transition:opacity 1s ease}
-#replay{position:fixed;left:16px;top:16px;z-index:20;border:1px solid #ddd6d1;background:rgba(255,255,255,.82);color:#514a46;border-radius:12px;padding:9px 14px;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
+#note .box{max-width:760px;padding:25px 30px;border-radius:24px;background:rgba(255,255,255,.76);backdrop-filter:blur(14px);box-shadow:0 20px 80px rgba(55,45,40,.14);font-size:clamp(15px,2.1vw,22px);line-height:1.75;color:#433c38}
+#replay{position:fixed;left:16px;top:16px;z-index:20;border:1px solid #ddd7d2;background:rgba(255,255,255,.78);color:#514a46;border-radius:12px;padding:9px 14px;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <button id="replay">🤍 Tekrar</button>
-<div id="intro" class="overlay">
+<div id="intro">
   <div>
     <div class="title">Hoş Geldiniz Zeynep 🤍</div>
     <div class="sub">senin için küçük bir şey hazırladım</div>
   </div>
 </div>
-<div id="note" class="overlay">
+<div id="note">
   <div class="box">Bu çiçek senin için yaptıklarını unutturmaz ama seni unutmam<br>Sonradan yaşadığım pişmanlıkların telafisi gibi gör bu çiçeği<br>Zaten olmaz da neyse :)</div>
 </div>
-<div id="hint">yaklaş...</div>
 
 <script type="module">
 import * as THREE from 'three';
@@ -38,33 +36,28 @@ import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
-import {PETALS,CROWN,cluster} from './flowers.js';
+import {LILY,LILY_THREADS,cluster} from './flowers.js';
 
 const CAMERA_DURATION=20;
-const NAME_START=9.5;
-const NAME_FULL=18.5;
-const MESSAGE_START=19.2;
+const NAME_START=10;
+const NAME_FULL=19;
+const MESSAGE_START=19.25;
 
-const renderer=new THREE.WebGLRenderer({antialias:false,alpha:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.05;
+renderer.toneMappingExposure=1.15;
 document.body.prepend(renderer.domElement);
 
 const scene=new THREE.Scene();
-scene.background=new THREE.Color(0.975,0.97,0.955);
+scene.background=new THREE.Color(0.972,0.965,0.955);
 
-const camera=new THREE.PerspectiveCamera(36,1,.02,100);
-camera.position.set(0,0,12);
-
+const camera=new THREE.PerspectiveCamera(42,1,.01,100);
 const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
-const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),0.16,0.7,0.84);
+const bloom=new UnrealBloomPass(new THREE.Vector2(4,4),.10,.55,.82);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
-
-const clock=new THREE.Clock();
-let start=performance.now();
 
 function resize(){
  camera.aspect=innerWidth/innerHeight;
@@ -72,167 +65,154 @@ function resize(){
  renderer.setSize(innerWidth,innerHeight);
  composer.setSize(innerWidth,innerHeight);
 }
-addEventListener('resize',resize);
-resize();
+addEventListener('resize',resize);resize();
 
-const COLOURS={
- white:[[.34,.30,.28],[1.0,.95,.91],[2.25,2.05,1.8]],
- gold:[[.55,.3,.08],[1.35,.78,.2],[2.35,1.55,.55]]
-};
+const WHITE=[
+ [.22,.21,.20],
+ [.90,.87,.83],
+ [2.15,2.00,1.80]
+];
+const GOLD=[
+ [.30,.12,.025],
+ [1.20,.62,.12],
+ [2.15,1.35,.42]
+];
 
-function makeFlower(){
+function makeHeroLily(){
  const g=new THREE.Group();
- const one=[{p:[0,0,0],n:[0,1,0],s:1.10,k:1,d:0}];
- const petals=cluster(PETALS,14,COLOURS.white,one,{edge:.72,sway:.022});
- const crown=cluster(CROWN,12,COLOURS.gold,one,{edge:.12,sway:.028});
- g.add(petals,crown);
+
+ // Bu bölüm doğrudan referanstaki çiçek motorunun LILY/LILY_THREADS
+ // geometrilerini kullanır; basit primitive çiçek yapılmaz.
+ const item=[
+   {p:[0,0,0],n:[0,1,0],s:1.48,k:1.0,d:0}
+ ];
+
+ const petals=cluster(LILY,24,WHITE,item,{edge:.72,sway:.014});
+ const threads=cluster(LILY_THREADS,28,GOLD,item,{edge:.20,sway:.018});
+
+ g.add(petals,threads);
+ g.scale.setScalar(1.12);
  return g;
 }
-const flower=makeFlower();
+
+const flower=makeHeroLily();
 scene.add(flower);
 
-function easeInOutQuart(x){
+// Yüzlerce ZEYNEP kelimesi, çiçeğin taç yapraklarının 3B siluetini takip eder.
+const textCanvas=document.createElement('canvas');
+textCanvas.width=768;
+textCanvas.height=192;
+const tx=textCanvas.getContext('2d');
+tx.clearRect(0,0,768,192);
+tx.font='700 66px Arial';
+tx.textAlign='center';
+tx.textBaseline='middle';
+tx.fillStyle='rgba(205,190,186,.96)';
+tx.fillText('ZEYNEP',384,96);
+const textTexture=new THREE.CanvasTexture(textCanvas);
+textTexture.colorSpace=THREE.SRGBColorSpace;
+textTexture.anisotropy=4;
+
+const words=new THREE.Group();
+scene.add(words);
+
+const points=[];
+const petals=8;
+const COUNT=620;
+
+for(let i=0;i<COUNT;i++){
+ const arm=i%petals;
+ const t=Math.pow(Math.random(),.72);
+ const a=arm/petals*Math.PI*2+(Math.random()-.5)*.30;
+ const radius=.10+t*1.58;
+ const edge=.18*Math.sin(t*Math.PI);
+ const x=Math.cos(a)*(radius+edge*(Math.random()-.5));
+ const z=Math.sin(a)*(radius+edge*(Math.random()-.5));
+ const y=.72-t*1.52+Math.sin(t*Math.PI)*.22;
+ points.push(new THREE.Vector3(x,y,z));
+ const material=new THREE.SpriteMaterial({
+   map:textTexture,
+   transparent:true,
+   opacity:0,
+   depthWrite:false,
+   depthTest:false
+ });
+ const sprite=new THREE.Sprite(material);
+ sprite.position.set(x,y,z);
+ const s=.052+Math.random()*.040;
+ sprite.scale.set(s*2.15,s*.56,1);
+ sprite.userData.delay=Math.random();
+ sprite.userData.baseX=x;
+ sprite.userData.baseY=y;
+ sprite.userData.baseZ=z;
+ sprite.userData.phase=Math.random()*Math.PI*2;
+ words.add(sprite);
+}
+
+function ease(x){
  x=Math.max(0,Math.min(1,x));
  return x<.5 ? 8*x*x*x*x : 1-Math.pow(-2*x+2,4)/2;
 }
 
-function flowerSurfacePoints(count){
- const pts=[];
- const petals=6;
- for(let i=0;i<count;i++){
-   const arm=i%petals;
-   const t=Math.random();
-   const r=.15 + t*1.35;
-   const ang=(arm/petals)*Math.PI*2 + (Math.random()-.5)*.34 + (t-.5)*.55;
-   const spread=(Math.random()-.5)*(.34 + t*.22);
-   const x=Math.cos(ang)*(r*(.9+.12*Math.random())) + spread;
-   const y=.95 - t*1.8 + .18*Math.sin(t*Math.PI);
-   const z=Math.sin(ang)*(r*(.9+.12*Math.random()))*0.78 + (Math.random()-.5)*.24;
-   pts.push(new THREE.Vector3(x,y,z));
- }
- return pts;
-}
-
-const nameCanvas=document.createElement('canvas');
-nameCanvas.width=512; nameCanvas.height=128;
-const nameCtx=nameCanvas.getContext('2d');
-nameCtx.clearRect(0,0,nameCanvas.width,nameCanvas.height);
-nameCtx.font='700 58px Arial';
-nameCtx.textAlign='center';
-nameCtx.textBaseline='middle';
-nameCtx.fillStyle='rgba(218,202,199,0.95)';
-nameCtx.fillText('ZEYNEP',256,64);
-const nameTex=new THREE.CanvasTexture(nameCanvas);
-nameTex.colorSpace=THREE.SRGBColorSpace;
-
-const nameGroup=new THREE.Group();
-nameGroup.renderOrder=3;
-scene.add(nameGroup);
-
-const pts=flowerSurfacePoints(520);
-const nameSprites=[];
-for(let i=0;i<pts.length;i++){
- const mat=new THREE.SpriteMaterial({
-   map:nameTex,
-   transparent:true,
-   opacity:0,
-   depthWrite:false,
-   depthTest:false,
-   color:0xffffff
- });
- const s=new THREE.Sprite(mat);
- const p=pts[i];
- s.position.copy(p);
- s.position.x*=1.08;
- s.position.y*=.82;
- s.position.z*=.78;
- const scale=.10 + Math.random()*.065;
- s.scale.set(scale*2.1,scale*.52,1);
- s.userData.delay=Math.random()*.34;
- s.userData.offset=(Math.random()-.5)*.06;
- nameGroup.add(s);
- nameSprites.push(s);
-}
-
-const dustCanvas=document.createElement('canvas');
-dustCanvas.width=128; dustCanvas.height=128;
-const dctx=dustCanvas.getContext('2d');
-const grad=dctx.createRadialGradient(64,64,2,64,64,62);
-grad.addColorStop(0,'rgba(255,255,255,0.9)');
-grad.addColorStop(1,'rgba(255,255,255,0)');
-dctx.fillStyle=grad; dctx.fillRect(0,0,128,128);
-const dustTex=new THREE.CanvasTexture(dustCanvas);
-const dustGroup=new THREE.Group();
-scene.add(dustGroup);
-for(let i=0;i<70;i++){
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:dustTex,transparent:true,opacity:.18,depthWrite:false}));
- s.position.set((Math.random()-.5)*7,(Math.random()-.5)*5,(Math.random()-.5)*4);
- const k=.015+Math.random()*.04;
- s.scale.set(k,k,1);
- s.userData.speed=.15+Math.random()*.35;
- s.userData.phase=Math.random()*Math.PI*2;
- dustGroup.add(s);
-}
-
 function restart(){
  start=performance.now();
- document.getElementById('note').classList.remove('show');
  document.getElementById('intro').style.opacity='1';
- document.getElementById('hint').style.opacity='1';
+ document.getElementById('note').classList.remove('show');
 }
 document.getElementById('replay').onclick=restart;
 
-function updateName(sec){
- const q=Math.max(0,Math.min(1,(sec-NAME_START)/(NAME_FULL-NAME_START)));
- const reveal=easeInOutQuart(q);
- for(let i=0;i<nameSprites.length;i++){
-   const s=nameSprites[i];
-   const local=Math.max(0,Math.min(1,(q-(s.userData.delay*.55))/Math.max(.001,1-s.userData.delay*.55)));
-   const pulse=easeInOutQuart(local);
-   s.material.opacity=.02 + .82*pulse;
-   const bob=Math.sin(sec*1.5+i*.23)*.003;
-   s.position.y=pts[i].y+bob;
-   s.position.x=pts[i].x*(1-.10*reveal);
-   s.position.z=pts[i].z*(1-.16*reveal);
+let start=performance.now();
+
+function animateWords(sec){
+ const q=ease(Math.max(0,Math.min(1,(sec-NAME_START)/(NAME_FULL-NAME_START))));
+ for(let i=0;i<words.children.length;i++){
+   const s=words.children[i];
+   const local=Math.max(0,Math.min(1,(q-s.userData.delay*.20)/.82));
+   const reveal=ease(local);
+   s.material.opacity=.88*reveal;
+   const float=Math.sin(sec*1.15+s.userData.phase)*.008;
+   s.position.x=s.userData.baseX*(1-.035*reveal);
+   s.position.y=s.userData.baseY+float;
+   s.position.z=s.userData.baseZ*(1-.06*reveal);
  }
- nameGroup.rotation.y=Math.sin(sec*.18)*.05;
- nameGroup.rotation.x=Math.sin(sec*.13)*.025;
+ words.rotation.y=Math.sin(sec*.16)*.045;
 }
 
 function draw(sec){
- const progress=Math.min(sec/CAMERA_DURATION,1);
- const approach=easeInOutQuart(progress);
- const z=11.5 - 10.6*approach;
- const y=.1 + .22*Math.sin(progress*Math.PI);
- const x=Math.sin(progress*Math.PI*1.08)*.32;
- camera.position.set(x,y,z);
- camera.lookAt(0,.05,0);
+ const p=Math.min(sec/CAMERA_DURATION,1);
+ const q=ease(p);
 
- const breathe=1 + Math.sin(sec*.95)*.018;
- flower.scale.setScalar(1.22*breathe);
- flower.rotation.y=Math.sin(sec*.22)*.06;
- flower.rotation.z=Math.sin(sec*.31)*.018;
+ // Kamera YUKARIDAN girer: başlangıçta çiçeğin üstünden ve uzaktan,
+ // sonra yavaşça aşağı inip çiçeğin içine/merkezine yaklaşır.
+ const startPos=new THREE.Vector3(0,8.8,10.8);
+ const endPos=new THREE.Vector3(0,0.55,2.05);
+ camera.position.lerpVectors(startPos,endPos,q);
 
- const introFade=easeInOutQuart(Math.max(0,Math.min(1,(sec-3.2)/2.2)));
- document.getElementById('intro').style.opacity=String(1-introFade);
- document.getElementById('hint').style.opacity=String(sec<7 ? 1 : Math.max(0,1-(sec-7)/2));
+ // Çok hafif yana kayma, gerçek kamera hareketi hissi verir.
+ camera.position.x=Math.sin(q*Math.PI)*.42;
+ camera.position.z+=Math.sin(q*Math.PI*1.4)*.28;
+ camera.lookAt(0,0.15,0);
 
- updateName(sec);
+ // Çiçek çok hafif canlıymış gibi salınır ve nefes alır.
+ flower.rotation.z=Math.sin(sec*.33)*.018;
+ flower.rotation.x=Math.sin(sec*.24)*.012;
+ flower.rotation.y=Math.sin(sec*.18)*.045;
+ const breathe=1+Math.sin(sec*.78)*.012;
+ flower.scale.setScalar(1.12*breathe);
+
+ const intro=Math.max(0,Math.min(1,(sec-3.4)/2.2));
+ document.getElementById('intro').style.opacity=String(1-ease(intro));
+
+ animateWords(sec);
 
  if(sec>=MESSAGE_START) document.getElementById('note').classList.add('show');
  else document.getElementById('note').classList.remove('show');
-
- dustGroup.children.forEach((s,i)=>{
-   const p=s.userData.phase;
-   s.position.y += Math.sin(sec*s.userData.speed+p+i)*0.0009;
-   s.position.x += Math.cos(sec*s.userData.speed*.7+p)*0.00045;
- });
 
  scene.traverse(o=>{
    if(o.material?.uniforms?.time) o.material.uniforms.time.value=sec;
  });
 
- bloom.strength=.12 + .10*approach;
+ bloom.strength=.08+.08*q;
  composer.render();
 }
 
